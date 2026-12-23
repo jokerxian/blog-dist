@@ -8909,57 +8909,60 @@ void main() {
   }
 }
 
-/* ==================== 主卧窗帘替换：奶油暖杏雪尼尔提花 + 镂空蕾丝边 + 密集小毛球吊坠 ==================== */
+/* ==================== 主卧窗帘修复：奶油暖杏雪尼尔提花 + 密集小毛球蕾丝边 ==================== */
 {
   const mcRoot = Fe.getObjectByName('主卧厚窗帘');
   if (mcRoot) {
     const x0 = 0.14, x1 = 2.98;
-    const halfSpan = (x1 - x0) / 2;
+    const span = x1 - x0;
+    const halfSpan = span / 2; // 1.42m
     const curH = 2.745;
     const zPos = 8.31;
 
-    // 1. 奶油暖杏色雪尼尔小碎花浮雕暗提花贴图（对照实拍图）
+    // 1. 彻底清空主卧组内所有旧部件（帘片、旧花边等），保留顶轨
+    const oldParts = [];
+    mcRoot.children.forEach((ch) => {
+      // 只要不是顶轨（顶轨 y 在 2.76 且是单个 Box），其它全部清空重新建
+      if (!(ch.isMesh && Math.abs(ch.position.y - 2.76) < 0.05)) {
+        oldParts.push(ch);
+      }
+    });
+    oldParts.forEach((ch) => { ch.visible = false; mcRoot.remove(ch); });
+
+    // 2. 奶油暖杏色雪尼尔小碎花浮雕暗提花贴图
     function mbCreateCreamChenilleTex() {
       const c = document.createElement('canvas');
       c.width = 512; c.height = 512;
       const ctx = c.getContext('2d');
-      // 奶油暖杏色底
       ctx.fillStyle = '#eae1d3';
       ctx.fillRect(0, 0, 512, 512);
 
       let s = 77109 >>> 0;
       const rand = () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296);
 
-      // 雪尼尔毛绒经纬交织底纹
       for (let x = 0; x < 512; x += 2) {
-        ctx.fillStyle = rand() > 0.5 ? 'rgba(250,246,238,0.24)' : 'rgba(195,183,168,0.22)';
+        ctx.fillStyle = rand() > 0.5 ? 'rgba(250,246,238,0.26)' : 'rgba(195,183,168,0.22)';
         ctx.fillRect(x, 0, 1.2, 512);
       }
       for (let y = 0; y < 512; y += 3) {
         ctx.fillStyle = rand() > 0.45 ? 'rgba(255,252,246,0.18)' : 'rgba(180,168,154,0.18)';
         ctx.fillRect(0, y, 512, 1.3);
       }
-
-      // 散落小碎花与细藤蔓浮雕暗提花（照片中的微凸暗花）
       ctx.fillStyle = 'rgba(255,250,242,0.36)';
       ctx.strokeStyle = 'rgba(255,250,242,0.42)';
       ctx.lineWidth = 2.2;
       for (let py = 16; py < 528; py += 64) {
         for (let px = 16; px < 528; px += 64) {
           const cx = px + (py % 128 === 0 ? 0 : 32);
-          // 4 瓣小花瓣
           for (let a = 0; a < 4; a++) {
             const ang = (a * Math.PI) / 2;
             ctx.beginPath();
             ctx.arc(cx + Math.cos(ang) * 5, py + Math.sin(ang) * 5, 4, 0, Math.PI * 2);
             ctx.fill();
           }
-          ctx.beginPath();
-          ctx.arc(cx, py, 2.2, 0, Math.PI * 2);
-          ctx.fillStyle = 'rgba(230,220,206,0.5)';
-          ctx.fill();
+          ctx.beginPath(); ctx.arc(cx, py, 2.2, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(230,220,206,0.5)'; ctx.fill();
           ctx.fillStyle = 'rgba(255,250,242,0.36)';
-          // 微弧细叶
           ctx.beginPath();
           ctx.moveTo(cx + 8, py + 2);
           ctx.quadraticCurveTo(cx + 18, py - 4, cx + 22, py + 6);
@@ -8974,26 +8977,22 @@ void main() {
       return tex;
     }
 
-    // 2. 纵向镂空钩花蕾丝织带贴图（照片中手边特写）
+    // 3. 纵向镂空蕾丝织带贴图
     function mbCreateLaceTex() {
       const c = document.createElement('canvas');
       c.width = 64; c.height = 256;
       const ctx = c.getContext('2d');
       ctx.fillStyle = '#ded4c3';
       ctx.fillRect(0, 0, 64, 256);
-      // 镂空网孔与小圆洞花型
       ctx.fillStyle = '#bfae96';
       for (let y = 8; y < 256; y += 16) {
         ctx.beginPath(); ctx.arc(18, y, 4, 0, Math.PI * 2); ctx.fill();
         ctx.beginPath(); ctx.arc(32, y + 8, 3.5, 0, Math.PI * 2); ctx.fill();
         ctx.beginPath(); ctx.arc(46, y, 4, 0, Math.PI * 2); ctx.fill();
       }
-      // 边缘小花牙齿边
       ctx.fillStyle = '#f5ede0';
       for (let y = 4; y < 256; y += 12) {
-        ctx.beginPath();
-        ctx.arc(58, y, 3, -Math.PI / 2, Math.PI / 2);
-        ctx.fill();
+        ctx.beginPath(); ctx.arc(58, y, 3, -Math.PI / 2, Math.PI / 2); ctx.fill();
       }
       const tex = new ni(c);
       tex.colorSpace = 'srgb';
@@ -9002,7 +9001,7 @@ void main() {
       return tex;
     }
 
-    // 3. 规整垂坠 9 褶韩褶帘片几何体
+    // 4. 笔直深褶韩褶帘片几何体（dir: +1 左帘向右伸, -1 右帘向左伸）
     function mbCreatePleatGeo(fullWidth, height, pleats = 9, amp = 0.058, dir = 1) {
       const geo = new Ne();
       const pos = [], uvs = [], idx = [];
@@ -9052,52 +9051,29 @@ void main() {
       metalness: 0.0,
       side: ke
     });
-    // 照片中温润饱满的小毛球材质
-    const mbPomPomMat = new Jt({
-      color: '#eae2d4',
-      roughness: 0.92,
-      metalness: 0.0
-    });
-    const mbCordMat = new Jt({
-      color: '#d6cabd',
-      roughness: 0.65,
-      metalness: 0.05
-    });
+    const mbPomPomMat = new Jt({ color: '#eae2d4', roughness: 0.92, metalness: 0.0 });
+    const mbCordMat = new Jt({ color: '#d6cabd', roughness: 0.65, metalness: 0.05 });
 
-    // 清理主卧旧帘片与旧花边
-    let lp = null, rp = null;
-    const oldDecor = [];
-    mcRoot.children.forEach((ch) => {
-      if (ch.isGroup) {
-        if (Math.abs(ch.position.x - x0) < 0.05) lp = ch;
-        if (Math.abs(ch.position.x - x1) < 0.05) rp = ch;
-        // 旧的悬挂花边 Group
-        if (Math.abs(ch.position.z - (zPos - 0.018)) < 0.04) oldDecor.push(ch);
-      }
-    });
-    oldDecor.forEach((d) => mcRoot.remove(d));
+    // 5. 新建左、右两整片厚帘
+    const openScale = 0.40; // 静态拉开时收束在两边的宽度比例
+    const lp = new he();
+    lp.position.set(x0, 0.015, zPos);
+    const leftMesh = new mt(mbCreatePleatGeo(halfSpan, curH, 9, 0.058, 1), mbChenilleMat);
+    leftMesh.castShadow = true; leftMesh.receiveShadow = true; leftMesh.frustumCulled = false;
+    lp.add(leftMesh);
+    lp.scale.x = openScale;
 
-    // 重新换上奶油暖杏雪尼尔提花帘片
-    if (lp) {
-      lp.children.forEach((m) => {
-        if (m.isMesh) {
-          m.geometry = mbCreatePleatGeo(halfSpan, curH, 9, 0.058, 1);
-          m.material = mbChenilleMat;
-          m.frustumCulled = false;
-        }
-      });
-    }
-    if (rp) {
-      rp.children.forEach((m) => {
-        if (m.isMesh) {
-          m.geometry = mbCreatePleatGeo(halfSpan, curH, 9, 0.058, -1);
-          m.material = mbChenilleMat;
-          m.frustumCulled = false;
-        }
-      });
-    }
+    const rp = new he();
+    rp.position.set(x1, 0.015, zPos);
+    const rightMesh = new mt(mbCreatePleatGeo(halfSpan, curH, 9, 0.058, -1), mbChenilleMat);
+    rightMesh.castShadow = true; rightMesh.receiveShadow = true; rightMesh.frustumCulled = false;
+    rp.add(rightMesh);
+    rp.scale.x = openScale;
 
-    // 4. 构建实拍款：镂空钩花蕾丝带 + 密集小毛线球吊坠
+    // 极其关键的一行：把两扇帘片加进主卧组！
+    mcRoot.add(lp, rp);
+
+    // 6. 构建小毛球蕾丝花边
     const pomGeo = new Ur(0.0115, 12, 10);
     const cordGeo = new Hn(0.0016, 0.0016, 0.012, 6);
 
@@ -9105,13 +9081,11 @@ void main() {
       const tGroup = new he();
       tGroup.position.set(0, 0.015, zPos - 0.018);
 
-      // 蕾丝扁平织带
       const ribbon = new mt(re, mbLaceMat);
       ribbon.scale.set(0.022, curH, 0.012);
       ribbon.position.set(-sideSign * 0.007, curH / 2, 0.012);
       tGroup.add(ribbon);
 
-      // 沿高度每隔 5.5cm 密排一颗小毛线球（极其规整精致）
       for (let y = 0.06; y <= curH - 0.04; y += 0.056) {
         const item = new he();
         item.position.set(sideSign * 0.006, y, 0.014);
@@ -9134,13 +9108,581 @@ void main() {
     const mbTrimL = mbBuildLaceEdge(1);
     const mbTrimR = mbBuildLaceEdge(-1);
 
-    // 独立跟随帘片内沿平滑滑动
+    // 7. 重新接入智能家居控制系统 wcCurtains.master
+    if (typeof wcCurtains !== 'undefined') {
+      wcCurtains.master = {
+        groups: [{ leftPivot: lp, rightPivot: rp, tieL: null, tieR: null, openScale }],
+        current: 0,
+        target: 0,
+        isClosed: false
+      };
+    }
+
+    // 8. 实时跟随开合位置
     function mbSyncLaceTrim() {
       requestAnimationFrame(mbSyncLaceTrim);
-      if (lp) mbTrimL.position.x = x0 + lp.scale.x * halfSpan - 0.005;
-      if (rp) mbTrimR.position.x = x1 - rp.scale.x * halfSpan + 0.005;
+      mbTrimL.position.x = x0 + lp.scale.x * halfSpan - 0.005;
+      mbTrimR.position.x = x1 - rp.scale.x * halfSpan + 0.005;
     }
     requestAnimationFrame(mbSyncLaceTrim);
+  }
+}
+
+/* ==================== 多功能房：海景房电竞工作站（布局居中对齐 + 曲面鼠标置右 + 工学椅） ==================== */
+{
+  const Mesh = mt;
+  const Group = he;
+  const BoxGeometry = an;
+  const _BufGeo = Ne;
+  const _F32Attr = ce;
+  const _Vec3 = P;
+
+  const pcDeskGroup = new he();
+  pcDeskGroup.name = '多功能房海景房电竞工作站';
+  Fe.add(pcDeskGroup);
+
+  const deskTopY = 0.78;
+
+  // 通用辅助函数（确保本独立块内 100% 自包含）
+  function addObj(parent, mat, x, y, z, sx, sy, sz, cast = true) {
+    const m = new mt(re, mat);
+    m.position.set(x, y, z);
+    m.scale.set(sx, sy, sz);
+    m.castShadow = cast;
+    m.receiveShadow = true;
+    parent.add(m);
+    return m;
+  }
+
+  function createTubeGeo(points, radius = 0.008, radialSegments = 10) {
+    const geo = new _BufGeo();
+    const n = points.length, pos = [], uvs = [], idx = [];
+    const tangents = points.map((p, i) =>
+      new _Vec3().subVectors(points[Math.min(n - 1, i + 1)], points[Math.max(0, i - 1)]).normalize()
+    );
+    let normal = new _Vec3(0, 1, 0);
+    if (Math.abs(tangents[0].dot(normal)) > 0.9) normal.set(1, 0, 0);
+    normal.sub(tangents[0].clone().multiplyScalar(normal.dot(tangents[0]))).normalize();
+
+    for (let i = 0; i < n; i++) {
+      const t = tangents[i];
+      if (i > 0) {
+        normal = normal.clone().sub(t.clone().multiplyScalar(normal.dot(t)));
+        if (normal.lengthSq() < 1e-6) {
+          normal = Math.abs(t.y) < 0.9 ? new _Vec3(0, 1, 0) : new _Vec3(1, 0, 0);
+          normal.sub(t.clone().multiplyScalar(normal.dot(t)));
+        }
+        normal.normalize();
+      }
+      const binormal = new _Vec3().crossVectors(t, normal).normalize();
+      const p = points[i];
+      for (let j = 0; j <= radialSegments; j++) {
+        const v = j / radialSegments, ang = v * Math.PI * 2;
+        const ca = Math.cos(ang), sa = Math.sin(ang);
+        pos.push(
+          p.x + radius * (ca * normal.x + sa * binormal.x),
+          p.y + radius * (ca * normal.y + sa * binormal.y),
+          p.z + radius * (ca * normal.z + sa * binormal.z)
+        );
+        uvs.push(i / (n - 1), v);
+      }
+    }
+    const stride = radialSegments + 1;
+    for (let i = 0; i < n - 1; i++) {
+      for (let j = 0; j < radialSegments; j++) {
+        const a = i * stride + j, b = (i + 1) * stride + j, c = a + 1, d = b + 1;
+        idx.push(a, c, b, b, c, d);
+      }
+    }
+    geo.setIndex(idx);
+    geo.setAttribute('position', new _F32Attr(pos, 3));
+    geo.setAttribute('uv', new _F32Attr(uvs, 2));
+    geo.computeVertexNormals();
+    return geo;
+  }
+
+  function sampleCubicBezier(p0, p1, p2, p3, steps = 16) {
+    const pts = [];
+    for (let i = 0; i <= steps; i++) {
+      const t = i / steps, mtv = 1 - t;
+      pts.push(new _Vec3(
+        mtv*mtv*mtv*p0.x + 3*mtv*mtv*t*p1.x + 3*mtv*t*t*p2.x + t*t*t*p3.x,
+        mtv*mtv*mtv*p0.y + 3*mtv*mtv*t*p1.y + 3*mtv*t*t*p2.y + t*t*t*p3.y,
+        mtv*mtv*mtv*p0.z + 3*mtv*mtv*t*p1.z + 3*mtv*t*t*p2.z + t*t*t*p3.z
+      ));
+    }
+    return pts;
+  }
+
+  // 贴图生成
+  function pcCreateBrushedAluTex() {
+    const c = document.createElement('canvas'); c.width = 256; c.height = 256;
+    const ctx = c.getContext('2d');
+    ctx.fillStyle = '#1c1e22'; ctx.fillRect(0, 0, 256, 256);
+    let s = 10421 >>> 0;
+    const rand = () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296);
+    for (let x = 0; x < 256; x++) {
+      ctx.fillStyle = rand() > 0.5 ? 'rgba(55,60,68,0.22)' : 'rgba(15,17,20,0.24)';
+      ctx.fillRect(x, 0, 1, 256);
+    }
+    const tex = new ni(c); tex.colorSpace = 'srgb'; tex.wrapS = 1000; tex.wrapT = 1000;
+    return tex;
+  }
+
+  function pcCreateMonitorScreenTex() {
+    const c = document.createElement('canvas'); c.width = 1024; c.height = 576;
+    const ctx = c.getContext('2d');
+    const bg = ctx.createLinearGradient(0, 0, 1024, 576);
+    bg.addColorStop(0, '#090c12'); bg.addColorStop(0.5, '#121728'); bg.addColorStop(1, '#1b122c');
+    ctx.fillStyle = bg; ctx.fillRect(0, 0, 1024, 576);
+    ctx.strokeStyle = 'rgba(56,189,248,0.50)'; ctx.lineWidth = 3.5;
+    ctx.beginPath(); ctx.moveTo(80,420); ctx.lineTo(340,240); ctx.lineTo(580,310); ctx.lineTo(940,150); ctx.stroke();
+    ctx.strokeStyle = 'rgba(168,85,247,0.45)'; ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.moveTo(80,450); ctx.lineTo(360,280); ctx.lineTo(610,340); ctx.lineTo(940,210); ctx.stroke();
+    ctx.fillStyle = 'rgba(148,163,184,0.70)';
+    for (let i = 0; i < 11; i++) ctx.fillRect(85, 110 + i * 22, 90 + ((i * 37) % 180), 8);
+    ctx.fillStyle = '#38bdf8'; ctx.font = 'bold 36px sans-serif'; ctx.fillText('23:42', 760, 440);
+    ctx.fillStyle = 'rgba(148,163,184,0.75)'; ctx.font = '14px sans-serif'; ctx.fillText('GPU: 52°C  |  FPS: 165', 735, 470);
+    const tex = new ni(c); tex.colorSpace = 'srgb';
+    return tex;
+  }
+
+  function pcCreateUltraKeyboardTex() {
+    const c = document.createElement('canvas'); c.width = 2048; c.height = 1024;
+    const ctx = c.getContext('2d');
+    ctx.fillStyle = '#14161a'; ctx.fillRect(0, 0, 2048, 1024);
+    for (let i = 0; i < 48; i++) {
+      const gx = 80 + Math.random() * 1880, gy = 80 + Math.random() * 860;
+      const rad = ctx.createRadialGradient(gx, gy, 4, gx, gy, 80);
+      rad.addColorStop(0, Math.random() > 0.5 ? 'rgba(56,189,248,0.22)' : 'rgba(168,85,247,0.18)');
+      rad.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = rad; ctx.fillRect(gx - 80, gy - 80, 160, 160);
+    }
+    const layout = [
+      [['ESC','',1.2,2],['F1','',1,0],['F2','',1,0],['F3','',1,0],['F4','',1,0],['F5','',1,0],['F6','',1,0],['F7','',1,0],['F8','',1,0],['F9','',1,0],['F10','',1,0],['F11','',1,0],['F12','',1,0],['DEL','',1.1,1],['MUTE','',1.2,2]],
+      [['~','`',1,0],['!','1',1,0],['@','2',1,0],['#','3',1,0],['$','4',1,0],['%','5',1,0],['^','6',1,0],['&','7',1,0],['*','8',1,0],['(','9',1,0],[')','0',1,0],['_','-',1,0],['+','=',1,0],['BACKSPACE','',2.0,1],['HOME','',1.1,1]],
+      [['TAB','',1.6,1],['Q','',1,0],['W','',1,0],['E','',1,0],['R','',1,0],['T','',1,0],['Y','',1,0],['U','',1,0],['I','',1,0],['O','',1,0],['P','',1,0],['{','[',1,0],['}',']',1,0],['|','\\',1.4,0],['PGUP','',1.1,1]],
+      [['CAPS','',1.8,1],['A','',1,0],['S','',1,0],['D','',1,0],['F','',1,0],['G','',1,0],['H','',1,0],['J','',1,0],['K','',1,0],['L','',1,0],[':',';',1,0],['"',"'",1,0],['ENTER','',2.2,2],['PGDN','',1.1,1]],
+      [['SHIFT','',2.2,1],['Z','',1,0],['X','',1,0],['C','',1,0],['V','',1,0],['B','',1,0],['N','',1,0],['M','',1,0],['<',',',1,0],['>','.',1,0],['?','/',1,0],['SHIFT','',1.8,1],['▲','',1.0,1],['END','',1.1,1]],
+      [['CTRL','',1.25,1],['WIN','',1.25,1],['ALT','',1.25,1],['SPACE','',6.2,2],['ALT','',1.0,1],['FN','',1.0,1],['CTRL','',1.0,1],['◄','',1.0,1],['▼','',1.0,1],['►','',1.0,1]]
+    ];
+    const marginX = 46, marginY = 44, availW = 2048 - marginX * 2, availH = 1024 - marginY * 2, unitH = availH / layout.length;
+    function drawKey(kx, ky, kw, kh, mainLabel, subLabel, type) {
+      const pad = 6, x = kx + pad, y = ky + pad, w = kw - pad * 2, h = kh - pad * 2, r = 8;
+      ctx.fillStyle = '#0a0b0e'; ctx.beginPath(); ctx.roundRect(x + 1, y + 4, w, h, r); ctx.fill();
+      ctx.fillStyle = type === 2 ? '#0284c7' : (type === 1 ? '#2b2e36' : '#1f2228');
+      ctx.beginPath(); ctx.roundRect(x, y, w, h, r); ctx.fill();
+      const topPad = 5, tx = x + topPad, ty = y + topPad, tw = w - topPad * 2, th = h - topPad * 2;
+      const topGrad = ctx.createLinearGradient(tx, ty, tx, ty + th);
+      if (type === 2) { topGrad.addColorStop(0, '#38bdf8'); topGrad.addColorStop(1, '#0284c7'); }
+      else if (type === 1) { topGrad.addColorStop(0, '#3f4450'); topGrad.addColorStop(1, '#2c3038'); }
+      else { topGrad.addColorStop(0, '#2e323b'); topGrad.addColorStop(1, '#202329'); }
+      ctx.fillStyle = topGrad; ctx.beginPath(); ctx.roundRect(tx, ty, tw, th, r - 2); ctx.fill();
+      ctx.strokeStyle = 'rgba(255,255,255,0.18)'; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(tx + 4, ty + 2); ctx.lineTo(tx + tw - 4, ty + 2); ctx.stroke();
+      ctx.fillStyle = type === 2 ? '#ffffff' : (type === 1 ? '#e2e8f0' : '#cbd5e1');
+      ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      if (mainLabel === 'SPACE') {
+        ctx.strokeStyle = 'rgba(255,255,255,0.55)'; ctx.lineWidth = 2.5;
+        ctx.beginPath(); ctx.moveTo(tx + tw * 0.35, ty + th * 0.52); ctx.lineTo(tx + tw * 0.65, ty + th * 0.52); ctx.stroke();
+      } else if (subLabel) {
+        ctx.font = 'bold 24px -apple-system, sans-serif'; ctx.fillText(subLabel, tx + tw / 2, ty + th * 0.68);
+        ctx.font = 'bold 20px -apple-system, sans-serif'; ctx.fillStyle = 'rgba(203,213,225,0.72)'; ctx.fillText(mainLabel, tx + tw / 2, ty + th * 0.32);
+      } else {
+        ctx.font = mainLabel.length > 2 ? '600 20px -apple-system, sans-serif' : 'bold 28px -apple-system, sans-serif';
+        ctx.fillText(mainLabel, tx + tw / 2, ty + th / 2);
+      }
+    }
+    layout.forEach((row, rIdx) => {
+      const y = marginY + rIdx * unitH, totalUnits = row.reduce((sum, k) => sum + k[2], 0), unitW = availW / totalUnits;
+      let curX = marginX;
+      row.forEach(([main, sub, uW, type]) => { const kw = uW * unitW; drawKey(curX, y, kw, unitH, main, sub, type); curX += kw; });
+    });
+    const tex = new ni(c); tex.colorSpace = 'srgb'; tex.anisotropy = 4;
+    return tex;
+  }
+
+  const aluTex = pcCreateBrushedAluTex();
+  const pcChassisMat = new Jt({ map: aluTex, color: '#16181d', roughness: 0.32, metalness: 0.85 });
+  const pcAluMat = pcChassisMat;
+  const pcDarkMetalMat = new Jt({ color: '#101216', roughness: 0.45, metalness: 0.65 });
+  const pcDarkMat = new Jt({ color: '#0d0e12', roughness: 0.55, metalness: 0.35 });
+  const pcMoboMat = new Jt({ color: '#181b20', roughness: 0.65, metalness: 0.30 });
+  const pcFanBladeMat = new wn({ color: '#7dd3fc' });
+  const pcFanFrameMat = new Jt({ color: '#181a1e', roughness: 0.35, metalness: 0.70 });
+  const pcPumpRgbMat = new wn({ color: '#c084fc' });
+  const pcScreenBezelMat = new Jt({ color: '#16181c', roughness: 0.30, metalness: 0.75 });
+  const pcSilverMat = new Jt({ color: '#c5cbd2', roughness: 0.20, metalness: 0.92 });
+  const pcBlackGlossMat = new Jt({ color: '#090a0d', roughness: 0.12, metalness: 0.50 });
+  const pcGlassMat = new Yi({
+    color: '#e2f0f8', transparent: true, opacity: 0.18, roughness: 0.04,
+    metalness: 0.08, reflectivity: 0.85, clearcoat: 1.0, clearcoatRoughness: 0.03, side: ke, depthWrite: false
+  });
+
+  /* ---- (A) 「海景房」全透水冷主机：紧贴南墙角（z = 3.91，东西横置） ---- */
+  const pcCase = new he();
+  const caseLenX = 0.44, caseH = 0.43, caseWidZ = 0.22;
+  pcCase.position.set(2.12, deskTopY + caseH / 2 + 0.014, 3.91);
+
+  addObj(pcCase, pcChassisMat, 0, caseH / 2 - 0.010, 0, caseLenX, 0.020, caseWidZ);
+  addObj(pcCase, pcChassisMat, -caseLenX / 2 + 0.008, 0, 0, 0.016, caseH, caseWidZ);
+  addObj(pcCase, pcChassisMat, 0, 0, caseWidZ / 2 - 0.008, caseLenX, caseH, 0.016);
+  addObj(pcCase, pcDarkMetalMat, 0, -caseH / 2 + 0.052, 0, caseLenX - 0.004, 0.104, caseWidZ - 0.004);
+  addObj(pcCase, new wn({ color: '#38bdf8' }), 0, -caseH / 2 + 0.10, -caseWidZ / 2 + 0.006, caseLenX - 0.04, 0.004, 0.004, false);
+
+  [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([sx, sz]) => {
+    addCylinder(pcCase, pcSilverMat, 0.011, 0.014, sx * (caseLenX / 2 - 0.03), -caseH / 2 - 0.007, sz * (caseWidZ / 2 - 0.025), 'y');
+  });
+
+  addObj(pcCase, pcGlassMat, 0, 0.052, -caseWidZ / 2 + 0.003, caseLenX - 0.008, caseH - 0.104, 0.006, false);
+  addObj(pcCase, pcGlassMat, caseLenX / 2 - 0.003, 0.052, 0, 0.006, caseH - 0.104, caseWidZ - 0.008, false);
+
+  const silkW = 0.014;
+  addObj(pcCase, pcBlackGlossMat, 0, caseH / 2 - 0.020 - silkW / 2, -caseWidZ / 2 + 0.004, caseLenX, silkW, 0.004, false);
+  addObj(pcCase, pcBlackGlossMat, 0, -caseH / 2 + 0.104 + silkW / 2, -caseWidZ / 2 + 0.004, caseLenX, silkW, 0.004, false);
+  addObj(pcCase, pcBlackGlossMat, caseLenX / 2 - 0.004, caseH / 2 - 0.020 - silkW / 2, 0, 0.004, silkW, caseWidZ, false);
+  addObj(pcCase, pcBlackGlossMat, caseLenX / 2 - 0.004, -caseH / 2 + 0.104 + silkW / 2, 0, 0.004, silkW, caseWidZ, false);
+
+  addObj(pcCase, pcMoboMat, 0.02, 0.07, caseWidZ / 2 - 0.022, 0.28, 0.28, 0.016, false);
+  [-0.012, 0.012].forEach((ox) => {
+    addObj(pcCase, pcDarkMetalMat, 0.08 + ox, 0.12, caseWidZ / 2 - 0.040, 0.008, 0.048, 0.014, false);
+    addObj(pcCase, new wn({ color: '#a855f7' }), 0.08 + ox, 0.145, caseWidZ / 2 - 0.040, 0.006, 0.005, 0.014, false);
+  });
+
+  const gpu = new he();
+  gpu.position.set(0.02, -0.04, caseWidZ / 2 - 0.072);
+  addObj(gpu, pcDarkMetalMat, 0, 0, 0, 0.28, 0.085, 0.052);
+  addObj(gpu, new wn({ color: '#38bdf8' }), 0, 0.025, -0.027, 0.24, 0.006, 0.004, false);
+  [-0.08, 0.0, 0.08].forEach((fx) => {
+    addCylinder(gpu, pcDarkMetalMat, 0.035, 0.006, fx, 0, -0.028, 'z');
+    addCylinder(gpu, pcFanBladeMat, 0.028, 0.004, fx, 0, -0.027, 'z').castShadow = false;
+  });
+  addCylinder(gpu, pcSilverMat, 0.0035, 0.11, 0.11, -0.065, -0.018, 'y');
+  pcCase.add(gpu);
+
+  addObj(pcCase, pcDarkMetalMat, 0, caseH / 2 - 0.036, 0, caseLenX - 0.04, 0.024, caseWidZ - 0.04);
+  [-0.12, 0.0, 0.12].forEach((fx) => {
+    addCylinder(pcCase, pcFanFrameMat, 0.048, 0.010, fx, caseH / 2 - 0.052, 0, 'y');
+    addCylinder(pcCase, pcFanBladeMat, 0.040, 0.008, fx, caseH / 2 - 0.054, 0, 'y').castShadow = false;
+  });
+
+  addCylinder(pcCase, pcPumpRgbMat, 0.032, 0.024, 0.01, 0.08, caseWidZ / 2 - 0.042, 'z').castShadow = false;
+  const tubePtsA = sampleCubicBezier(
+    new _Vec3(0.02, 0.09, caseWidZ / 2 - 0.048),
+    new _Vec3(0.04, 0.15, caseWidZ / 2 - 0.060),
+    new _Vec3(0.08, caseH / 2 - 0.08, caseWidZ / 2 - 0.070),
+    new _Vec3(0.12, caseH / 2 - 0.055, 0), 12
+  );
+  pcCase.add(new Mesh(createTubeGeo(tubePtsA, 0.005, 8), pcDarkMetalMat));
+
+  [-0.07, 0.07].forEach((fx) => addCylinder(pcCase, pcFanBladeMat, 0.040, 0.008, fx, -caseH / 2 + 0.114, 0, 'y').castShadow = false);
+  addCylinder(pcCase, pcFanBladeMat, 0.042, 0.008, -caseLenX / 2 + 0.024, 0.08, 0, 'x').castShadow = false;
+
+  const caseGlow = new Ji('#7dd3fc', 0.85, 1.8, 2.0);
+  caseGlow.position.set(0.02, 0.06, -0.02);
+  pcCase.add(caseGlow);
+  pcDeskGroup.add(pcCase);
+
+  /* ---- (B) 27寸超窄边框显示器：整体左移居中至 monCZ = 3.40（不再偏右！） ---- */
+  const monitorGroup = new he();
+  const monCX = 2.00;
+  const monCZ = 3.40; // 完美居中在机箱(3.80)与右桌沿(2.86)之间
+  monitorGroup.position.set(monCX, deskTopY, monCZ);
+
+  addObj(monitorGroup, pcAluMat, -0.04, 0.006, -0.15, 0.18, 0.012, 0.022);
+  addObj(monitorGroup, pcAluMat, -0.04, 0.006, 0.15, 0.18, 0.012, 0.022);
+  addObj(monitorGroup, pcAluMat, -0.12, 0.008, 0, 0.035, 0.014, 0.10);
+  const stand = addObj(monitorGroup, pcAluMat, -0.10, 0.22, 0, 0.036, 0.42, 0.048);
+  stand.rotation.z = -0.05;
+
+  const monScreenGroup = new he();
+  monScreenGroup.position.set(0.0, 0.32, 0);
+  const monScreenMat = new Yi({
+    map: pcCreateMonitorScreenTex(), emissive: '#ffffff', emissiveMap: pcCreateMonitorScreenTex(),
+    emissiveIntensity: 0.52, roughness: 0.18, metalness: 0.06, clearcoat: 0.75, clearcoatRoughness: 0.08
+  });
+  addObj(monScreenGroup, pcScreenBezelMat, -0.008, 0, 0, 0.018, 0.372, 0.614);
+  const monScreen = new mt(hh, monScreenMat);
+  monScreen.scale.set(0.598, 0.354, 1);
+  monScreen.position.set(0.002, 0, 0);
+  monScreen.rotation.y = Math.PI / 2;
+  monScreenGroup.add(monScreen);
+
+  const lightBar = new he();
+  lightBar.position.set(0.022, 0.192, 0);
+  addObj(lightBar, pcChassisMat, 0, 0, 0, 0.024, 0.018, 0.44);
+  addObj(lightBar, new wn({ color: '#fff5e6' }), 0.004, -0.008, 0, 0.014, 0.004, 0.40, false);
+  addObj(lightBar, pcChassisMat, -0.038, -0.024, 0, 0.062, 0.032, 0.055);
+  monScreenGroup.add(lightBar);
+  monitorGroup.add(monScreenGroup);
+  pcDeskGroup.add(monitorGroup);
+
+  /* ---- (C) 桌面外设：大桌垫居中 + 82键键盘居中偏左(+Z) + 人体工学曲面鼠标在右手边(-Z)！ ---- */
+  const padMat = new Jt({ color: '#1a1c22', roughness: 0.94, metalness: 0.0 });
+  const padStitchMat = new Jt({ color: '#0284c7', roughness: 0.6, metalness: 0.1 });
+  addObj(pcDeskGroup, padMat, 2.22, deskTopY + 0.0025, monCZ, 0.32, 0.005, 0.72);
+  addObj(pcDeskGroup, padStitchMat, 2.22, deskTopY + 0.005, monCZ - 0.358, 0.32, 0.002, 0.005, false);
+  addObj(pcDeskGroup, padStitchMat, 2.22, deskTopY + 0.005, monCZ + 0.358, 0.32, 0.002, 0.005, false);
+  addObj(pcDeskGroup, padStitchMat, 2.22 - 0.158, deskTopY + 0.005, monCZ, 0.005, 0.002, 0.72, false);
+  addObj(pcDeskGroup, padStitchMat, 2.22 + 0.158, deskTopY + 0.005, monCZ, 0.005, 0.002, 0.72, false);
+
+  // 82键机械键盘：位于坐者正前方偏左(+Z 0.09m)，右上角旋钮在 -Z 侧
+  const kbGroup = new he();
+  kbGroup.position.set(2.20, deskTopY + 0.006, monCZ + 0.08);
+  kbGroup.rotation.z = 0.055;
+  const kbCaseMat = new Jt({ color: '#252932', roughness: 0.28, metalness: 0.82 });
+  const kbChamferMat = new Jt({ color: '#7dd3fc', roughness: 0.20, metalness: 0.95 });
+  addObj(kbGroup, kbCaseMat, 0, 0.012, 0, 0.144, 0.022, 0.334);
+  addObj(kbGroup, kbChamferMat, 0.070, 0.022, 0, 0.004, 0.003, 0.334, false);
+  addObj(kbGroup, kbChamferMat, -0.070, 0.022, 0, 0.004, 0.003, 0.334, false);
+
+  const kbSurfaceMat = new Jt({ map: pcCreateUltraKeyboardTex(), roughness: 0.42, metalness: 0.04 });
+  const kbPlate = new mt(hh, kbSurfaceMat);
+  kbPlate.scale.set(0.322, 0.134, 1);
+  kbPlate.position.set(0, 0.024, 0);
+  kbPlate.rotation.x = -Math.PI / 2;
+  kbPlate.rotation.z = Math.PI / 2;
+  kbGroup.add(kbPlate);
+  // 金属旋钮放在右上角（-Z = 右边）
+  addCylinder(kbGroup, pcSilverMat, 0.009, 0.014, -0.052, 0.032, -0.148, 'y');
+  addCylinder(kbGroup, pcDarkMetalMat, 0.0022, 0.08, -0.074, 0.016, 0.06, 'x');
+  addCylinder(kbGroup, pcSilverMat, 0.0045, 0.018, -0.114, 0.016, 0.06, 'x');
+  pcDeskGroup.add(kbGroup);
+
+  // 流线型人体工学鼠标（置于键盘右手边 monCZ - 0.19，真正水滴曲面，绝非黑盒子！）
+  function createErgoMouseGeo() {
+    const geo = new _BufGeo();
+    const nx = 22, nz = 18;
+    const pos = [], uvs = [], idx = [];
+    const L = 0.118, W = 0.062, H = 0.037;
+    for (let j = 0; j <= nz; j++) {
+      const v = (j / nz) * 2 - 1; // -1(右) ~ +1(左)
+      for (let i = 0; i <= nx; i++) {
+        const u = i / nx; // 0(前端 -X) ~ 1(掌托后端 +X)
+        const x = (u - 0.5) * L;
+        // 水滴形宽度包络：前尖收圆、中后饱满、尾圆收
+        const widthEnv = Math.sin(Math.pow(u, 0.72) * Math.PI);
+        // 左侧(+Z)大拇指轻微内收捏腰
+        const thumbPinch = v > 0.35 ? 1 - 0.12 * Math.exp(-Math.pow((u - 0.42) / 0.22, 2)) : 1;
+        const z = v * (W / 2) * widthEnv * thumbPinch;
+        // 高度驼峰曲线：前按键低斜，后掌心饱满隆起
+        const hump = Math.sin(Math.pow(u, 0.78) * Math.PI) * (0.62 + 0.38 * u);
+        const arch = Math.sqrt(Math.max(0, 1 - v * v));
+        // 中缝按键微凹槽
+        const btnSeam = (u < 0.44 && Math.abs(v) < 0.09) ? -0.0025 : 0;
+        const y = Math.max(0, H * hump * arch + btnSeam);
+        pos.push(x, y, z);
+        uvs.push(u, (v + 1) * 0.5);
+      }
+    }
+    const row = nx + 1;
+    for (let j = 0; j < nz; j++) {
+      for (let i = 0; i < nx; i++) {
+        const a = j * row + i, b = a + 1, c = a + row, d = c + 1;
+        idx.push(a, c, b, b, c, d);
+      }
+    }
+    geo.setIndex(idx);
+    geo.setAttribute('position', new _F32Attr(pos, 3));
+    geo.setAttribute('uv', new _F32Attr(uvs, 2));
+    geo.computeVertexNormals();
+    return geo;
+  }
+
+  const mouseGroup = new he();
+  mouseGroup.position.set(2.21, deskTopY + 0.006, monCZ - 0.19); // 正宗右手位置！
+  mouseGroup.rotation.y = 0.08; // 符合右手自然外偏握持角
+  const mouseMat = new Jt({ color: '#1b1e25', roughness: 0.28, metalness: 0.22 });
+  const mouseShell = new Mesh(createErgoMouseGeo(), mouseMat);
+  mouseShell.castShadow = true;
+  mouseGroup.add(mouseShell);
+
+  // 发光青蓝滚轮 + 金属轴芯
+  addCylinder(mouseGroup, new wn({ color: '#38bdf8' }), 0.0062, 0.0052, -0.028, 0.021, 0, 'z');
+  addCylinder(mouseGroup, pcDarkMat, 0.0046, 0.0060, -0.028, 0.021, 0, 'z');
+  // 左右侧前进/后退侧键（位于 +Z 拇指侧）
+  addObj(mouseGroup, pcSilverMat, -0.008, 0.015, 0.027, 0.012, 0.004, 0.003, false);
+  addObj(mouseGroup, pcSilverMat, 0.007, 0.015, 0.027, 0.012, 0.004, 0.003, false);
+  // 鼠标尾端发光 LOGO
+  const mLogo = new mt(new Ur(0.0055, 10, 8), new wn({ color: '#38bdf8' }));
+  mLogo.scale.set(0.6, 0.2, 1.1);
+  mLogo.position.set(0.022, 0.028, 0);
+  mouseGroup.add(mLogo);
+  // 柔性弯曲伞绳鼠标线
+  const mCordPts = sampleCubicBezier(
+    new _Vec3(-0.056, 0.004, 0),
+    new _Vec3(-0.11, 0.004, 0.01),
+    new _Vec3(-0.16, 0.004, 0.04),
+    new _Vec3(-0.22, 0.005, 0.06), 10
+  );
+  mouseGroup.add(new Mesh(createTubeGeo(mCordPts, 0.0015, 6), pcDarkMetalMat));
+  pcDeskGroup.add(mouseGroup);
+
+  /* ---- (D) 摆件整理：彻底分离右音箱(3.04)与耳机架(2.91)，不再重叠！ ---- */
+  // 1) 铝合金耳机支架 + 头戴耳机（放在最右北端空地 z = 2.91，x = 2.02）
+  const hpGroup = new he();
+  hpGroup.position.set(2.02, deskTopY + 0.005, 2.91);
+  addCylinder(hpGroup, pcSilverMat, 0.044, 0.008, 0, 0.004, 0, 'y');
+  addCylinder(hpGroup, pcSilverMat, 0.006, 0.26, 0, 0.13, 0, 'y');
+  addObj(hpGroup, pcSilverMat, 0, 0.26, 0, 0.035, 0.012, 0.07);
+  const hpBodyMat = new Jt({ color: '#252930', roughness: 0.44, metalness: 0.5 });
+  const hpPadMat = new Jt({ color: '#16171a', roughness: 0.90, metalness: 0.0 });
+  const hpMesh = new he(); hpMesh.position.set(0, 0.245, 0);
+  const headBandPts = sampleCubicBezier(
+    new _Vec3(0, -0.06, -0.052), new _Vec3(0, 0.03, -0.042),
+    new _Vec3(0, 0.03, 0.042), new _Vec3(0, -0.06, 0.052), 14
+  );
+  hpMesh.add(new Mesh(createTubeGeo(headBandPts, 0.006, 8), hpBodyMat));
+  [-0.055, 0.055].forEach((hz) => {
+    const earPad = new Mesh(createSoftGeometry(0.35, 14, 10), hpPadMat);
+    earPad.scale.set(0.026, 0.042, 0.034); earPad.position.set(0, -0.072, hz); hpMesh.add(earPad);
+  });
+  hpGroup.add(hpMesh);
+  pcDeskGroup.add(hpGroup);
+
+  // 2) 桌面双声道小音箱一对（紧贴显示器左右 z = 3.74 与 3.05，完美错开耳机架）
+  const spkMat = new Jt({ color: '#1c1e22', roughness: 0.40, metalness: 0.52 });
+  const spkConeMat = new Jt({ color: '#38bdf8', roughness: 0.30, metalness: 0.25 });
+  [0.34, -0.34].forEach((sz) => {
+    const spk = new he();
+    spk.position.set(1.98, deskTopY + 0.070, monCZ + sz);
+    spk.rotation.y = sz > 0 ? -0.22 : 0.22;
+    addObj(spk, spkMat, 0, 0, 0, 0.076, 0.14, 0.076);
+    addCylinder(spk, spkConeMat, 0.024, 0.004, 0.039, 0.020, 0, 'x');
+    addCylinder(spk, pcSilverMat, 0.011, 0.004, 0.039, -0.032, 0, 'x');
+    pcDeskGroup.add(spk);
+  });
+
+  // 3) 冰可乐与保温杯放在右手侧边安全区（z = 2.94, x = 2.24 / 2.31）
+  addCylinder(pcDeskGroup, new Jt({ color: '#dc2626', roughness: 0.22, metalness: 0.78 }), 0.026, 0.11, 2.28, deskTopY + 0.055, 2.94, 'y');
+  addCylinder(pcDeskGroup, new Jt({ color: '#d1d5db', roughness: 0.18, metalness: 0.95 }), 0.024, 0.004, 2.28, deskTopY + 0.111, 2.94, 'y');
+  addCylinder(pcDeskGroup, new Jt({ color: '#2c3038', roughness: 0.35, metalness: 0.75 }), 0.032, 0.155, 2.18, deskTopY + 0.078, 2.92, 'y');
+
+  /* ---- (E) 高端人体工学椅（正对居中显示器 z = 3.40） ---- */
+  const chairGroup = new he();
+  const chairCX = 2.80, chairCZ = monCZ;
+  chairGroup.position.set(chairCX, 0, chairCZ);
+  chairGroup.rotation.y = -Math.PI / 2 + 0.10;
+  Fe.add(chairGroup);
+
+  const chMeshMat = new Jt({ color: '#1f2229', roughness: 0.88, metalness: 0.05 });
+  const chFrameDarkMat = new Jt({ color: '#14161a', roughness: 0.42, metalness: 0.65 });
+  const chAluChassisMat = new Jt({ color: '#b0b8c2', roughness: 0.22, metalness: 0.90 });
+
+  addCylinder(chairGroup, chFrameDarkMat, 0.024, 0.12, 0, 0.12, 0, 'y');
+  addCylinder(chairGroup, chAluChassisMat, 0.015, 0.20, 0, 0.26, 0, 'y');
+  for (let i = 0; i < 5; i++) {
+    const ang = (i / 5) * Math.PI * 2, legL = 0.28, ca = Math.cos(ang), sa = Math.sin(ang);
+    chairGroup.add(new Mesh(createTubeGeo([
+      new _Vec3(0, 0.12, 0), new _Vec3(ca * legL * 0.45, 0.10, sa * legL * 0.45), new _Vec3(ca * legL, 0.045, sa * legL)
+    ], 0.012, 8), chAluChassisMat));
+    addCylinder(chairGroup, chFrameDarkMat, 0.024, 0.024, ca * legL, 0.024, sa * legL, 'z');
+  }
+  addObj(chairGroup, chFrameDarkMat, 0, 0.41, 0, 0.22, 0.042, 0.24);
+  addCylinder(chairGroup, chAluChassisMat, 0.005, 0.14, 0.08, 0.41, 0.12, 'z');
+
+  function createSaddleSeatGeo(width = 0.46, depth = 0.44, thick = 0.055) {
+    const geo = new _BufGeo(), pos = [], uvs = [], idx = [], nx = 20, nz = 20, hx = width / 2, hz = depth / 2;
+    for (let j = 0; j <= nz; j++) {
+      const v = j / nz, z = -hz + v * depth, waterfall = Math.pow(Math.max(0, (v - 0.65) / 0.35), 2.2) * 0.042;
+      for (let i = 0; i <= nx; i++) {
+        const u = i / nx, x = -hx + u * width, normX = x / hx;
+        const bowl = -0.016 * (1 - normX * normX) * (1 - Math.pow(v - 0.45, 2) * 2.5);
+        pos.push(x, bowl - waterfall, z); uvs.push(u, v);
+      }
+    }
+    const botOffset = (nx + 1) * (nz + 1);
+    for (let j = 0; j <= nz; j++) {
+      const v = j / nz, z = -hz + v * depth;
+      for (let i = 0; i <= nx; i++) { const u = i / nx; pos.push(-hx + u * width, -thick, z); uvs.push(u, v); }
+    }
+    const row = nx + 1;
+    for (let j = 0; j < nz; j++) for (let i = 0; i < nx; i++) {
+      const a = j * row + i, b = a + 1, c = a + row, d = c + 1;
+      idx.push(a, b, d, a, d, c); idx.push(botOffset + a, botOffset + d, botOffset + b, botOffset + a, botOffset + c, botOffset + d);
+    }
+    for (let i = 0; i < nx; i++) {
+      idx.push(i, botOffset + i, botOffset + i + 1, i, botOffset + i + 1, i + 1);
+      const et0 = nz * row + i;
+      idx.push(et0, botOffset + et0 + 1, botOffset + et0, et0, et0 + 1, botOffset + et0 + 1);
+    }
+    for (let j = 0; j < nz; j++) {
+      const lt0 = j * row, lt1 = (j + 1) * row;
+      idx.push(lt0, lt1, botOffset + lt1, lt0, botOffset + lt1, botOffset + lt0);
+      const rt0 = j * row + nx, rt1 = (j + 1) * row + nx;
+      idx.push(rt0, botOffset + rt1, rt1, rt0, botOffset + rt0, botOffset + rt1);
+    }
+    geo.setIndex(idx); geo.setAttribute('position', new _F32Attr(pos, 3)); geo.setAttribute('uv', new _F32Attr(uvs, 2)); geo.computeVertexNormals();
+    return geo;
+  }
+  const seatMesh = new Mesh(createSaddleSeatGeo(0.46, 0.44, 0.055), chMeshMat);
+  seatMesh.position.set(0, 0.465, 0.02); chairGroup.add(seatMesh);
+
+  const spineGroup = new he(); spineGroup.position.set(0, 0.44, -0.20);
+  spineGroup.add(new Mesh(createTubeGeo([new _Vec3(0,0,0.02), new _Vec3(0,0.22,-0.04), new _Vec3(0,0.48,-0.06)], 0.016, 10), chAluChassisMat));
+  spineGroup.add(new Mesh(createTubeGeo([new _Vec3(0,0.46,-0.06), new _Vec3(-0.16,0.58,-0.03)], 0.012, 8), chAluChassisMat));
+  spineGroup.add(new Mesh(createTubeGeo([new _Vec3(0,0.46,-0.06), new _Vec3(0.16,0.58,-0.03)], 0.012, 8), chAluChassisMat));
+  chairGroup.add(spineGroup);
+
+  function createErgoBackrestGeo(width = 0.44, height = 0.60) {
+    const geo = new _BufGeo(), pos = [], uvs = [], idx = [], nx = 22, ny = 24, hw = width / 2;
+    for (let j = 0; j <= ny; j++) {
+      const v = j / ny, y = v * height, sCurve = 0.038 * Math.sin(v * Math.PI * 1.5) - 0.024 * Math.pow(v, 2.5);
+      const curHalfW = hw * (0.82 + 0.18 * Math.sin(v * Math.PI * 0.95));
+      for (let i = 0; i <= nx; i++) {
+        const u = i / nx, x = -curHalfW + u * (curHalfW * 2), normX = x / curHalfW;
+        pos.push(x, y, sCurve + 0.032 * (1 - normX * normX)); uvs.push(u, v);
+      }
+    }
+    const row = nx + 1;
+    for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
+      const a = j * row + i, b = a + 1, c = a + row, d = c + 1;
+      idx.push(a, b, d, a, d, c); idx.push(a, d, b, a, c, d);
+    }
+    geo.setIndex(idx); geo.setAttribute('position', new _F32Attr(pos, 3)); geo.setAttribute('uv', new _F32Attr(uvs, 2)); geo.computeVertexNormals();
+    return geo;
+  }
+  const backMesh = new Mesh(createErgoBackrestGeo(0.44, 0.60), chMeshMat);
+  backMesh.position.set(0, 0.48, -0.19); chairGroup.add(backMesh);
+  addObj(chairGroup, chFrameDarkMat, 0, 0.48, -0.19, 0.44, 0.024, 0.020);
+  addObj(chairGroup, chFrameDarkMat, 0, 1.08, -0.21, 0.42, 0.024, 0.020);
+
+  const lumbarPad = new Mesh(createSoftGeometry(0.32, 18, 12), chMeshMat);
+  lumbarPad.scale.set(0.18, 0.065, 0.022); lumbarPad.position.set(0, 0.65, -0.145); chairGroup.add(lumbarPad);
+
+  function createCurvedHeadrestGeo(width = 0.26, height = 0.13) {
+    const geo = new _BufGeo(), pos = [], uvs = [], idx = [], nx = 16, ny = 12, hw = width / 2, hh = height / 2;
+    for (let j = 0; j <= ny; j++) {
+      const v = j / ny, y = -hh + v * height;
+      for (let i = 0; i <= nx; i++) {
+        const u = i / nx, x = -hw + u * width, normX = x / hw;
+        pos.push(x, y, -0.024 * (1 - normX * normX)); uvs.push(u, v);
+      }
+    }
+    const row = nx + 1;
+    for (let j = 0; j < ny; j++) for (let i = 0; i < nx; i++) {
+      const a = j * row + i, b = a + 1, c = a + row, d = c + 1;
+      idx.push(a, b, d, a, d, c); idx.push(a, d, b, a, c, d);
+    }
+    geo.setIndex(idx); geo.setAttribute('position', new _F32Attr(pos, 3)); geo.setAttribute('uv', new _F32Attr(uvs, 2)); geo.computeVertexNormals();
+    return geo;
+  }
+  const headrestGroup = new he(); headrestGroup.position.set(0, 1.13, -0.205);
+  addCylinder(headrestGroup, chAluChassisMat, 0.007, 0.08, 0, -0.03, -0.015, 'y');
+  headrestGroup.add(new Mesh(createCurvedHeadrestGeo(0.26, 0.13), chMeshMat));
+  chairGroup.add(headrestGroup);
+
+  [-0.245, 0.245].forEach((ax) => {
+    chairGroup.add(new Mesh(createTubeGeo([new _Vec3(ax * 0.72, 0.44, 0), new _Vec3(ax, 0.46, 0), new _Vec3(ax, 0.65, 0)], 0.011, 8), chAluChassisMat));
+    const armPad = new Mesh(createSoftGeometry(0.30, 16, 10), chFrameDarkMat);
+    armPad.scale.set(0.042, 0.016, 0.125); armPad.position.set(ax, 0.66, 0.01); chairGroup.add(armPad);
+  });
+
+  // 碰撞盒与舒适默认视角
+  dh.push({ minX: 1.86, maxX: 2.44, minZ: 2.85, maxZ: 4.02 });
+  dh.push({ minX: chairCX - 0.28, maxX: chairCX + 0.28, minZ: chairCZ - 0.28, maxZ: chairCZ + 0.28 });
+  if (typeof rh !== 'undefined' && rh.study) {
+    rh.study = { x: 3.55, z: monCZ, yaw: 1.57, pitch: -0.14, fov: 74 };
   }
 }
 
