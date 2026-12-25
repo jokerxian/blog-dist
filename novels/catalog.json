@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-25T07:00:27.650Z",
+  "generatedAt": "2026-12-25T07:44:40.571Z",
   "books": [
     {
       "id": "ba465f4a021",
@@ -248,7 +248,7 @@
           "title": "窃火百世31-33",
           "url": "books/ba465f4a021/vol-011.txt",
           "encoding": "utf-8",
-          "charCount": 3490,
+          "charCount": 3631,
           "chapterCount": 3,
           "chapters": [
             {
@@ -261,7 +261,7 @@
             },
             {
               "title": "第33章 封陵",
-              "charCount": 1042
+              "charCount": 1183
             }
           ]
         },
@@ -271,7 +271,7 @@
           "title": "窃火百世34-36",
           "url": "books/ba465f4a021/vol-012.txt",
           "encoding": "utf-8",
-          "charCount": 3741,
+          "charCount": 3912,
           "chapterCount": 3,
           "chapters": [
             {
@@ -284,14 +284,14 @@
             },
             {
               "title": "第36章 烬丹",
-              "charCount": 1412
+              "charCount": 1583
             }
           ]
         }
       ],
-      "charCount": 48755,
+      "charCount": 49067,
       "chapterCount": 36,
-      "updatedAt": "2026-12-25T06:55:01.319Z"
+      "updatedAt": "2026-12-25T07:44:24.409Z"
     }
   ]
 }
