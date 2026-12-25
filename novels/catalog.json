@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-25T06:38:55.947Z",
+  "generatedAt": "2026-12-25T07:00:27.650Z",
   "books": [
     {
       "id": "ba465f4a021",
@@ -18,7 +18,7 @@
           "title": "窃火百世1-3",
           "url": "books/ba465f4a021/vol-001.txt",
           "encoding": "utf-8",
-          "charCount": 5583,
+          "charCount": 5752,
           "chapterCount": 3,
           "chapters": [
             {
@@ -31,7 +31,7 @@
             },
             {
               "title": "第3章 烛火灭",
-              "charCount": 2065
+              "charCount": 2234
             }
           ]
         },
@@ -41,12 +41,12 @@
           "title": "窃火百世4-6",
           "url": "books/ba465f4a021/vol-002.txt",
           "encoding": "utf-8",
-          "charCount": 4024,
+          "charCount": 4362,
           "chapterCount": 3,
           "chapters": [
             {
               "title": "第4章 檐下听账",
-              "charCount": 1594
+              "charCount": 1932
             },
             {
               "title": "第5章 黑岩识阵",
@@ -87,7 +87,7 @@
           "title": "窃火百世10-12",
           "url": "books/ba465f4a021/vol-004.txt",
           "encoding": "utf-8",
-          "charCount": 4916,
+          "charCount": 4970,
           "chapterCount": 3,
           "chapters": [
             {
@@ -96,7 +96,7 @@
             },
             {
               "title": "第11章 灯前",
-              "charCount": 1755
+              "charCount": 1809
             },
             {
               "title": "第12章 取楔",
@@ -156,12 +156,12 @@
           "title": "窃火百世19-21",
           "url": "books/ba465f4a021/vol-007.txt",
           "encoding": "utf-8",
-          "charCount": 3710,
+          "charCount": 3658,
           "chapterCount": 3,
           "chapters": [
             {
               "title": "第19章 法旨",
-              "charCount": 1181
+              "charCount": 1129
             },
             {
               "title": "第20章 暗网",
@@ -179,16 +179,16 @@
           "title": "窃火百世22-24",
           "url": "books/ba465f4a021/vol-008.txt",
           "encoding": "utf-8",
-          "charCount": 4428,
+          "charCount": 4420,
           "chapterCount": 3,
           "chapters": [
             {
               "title": "第22章 少年帝",
-              "charCount": 1585
+              "charCount": 1553
             },
             {
               "title": "第23章 长明灯铺",
-              "charCount": 1290
+              "charCount": 1314
             },
             {
               "title": "第24章 残楔",
@@ -271,7 +271,7 @@
           "title": "窃火百世34-36",
           "url": "books/ba465f4a021/vol-012.txt",
           "encoding": "utf-8",
-          "charCount": 3751,
+          "charCount": 3741,
           "chapterCount": 3,
           "chapters": [
             {
@@ -280,7 +280,7 @@
             },
             {
               "title": "第35章 法相",
-              "charCount": 1102
+              "charCount": 1092
             },
             {
               "title": "第36章 烬丹",
@@ -289,9 +289,9 @@
           ]
         }
       ],
-      "charCount": 48264,
+      "charCount": 48755,
       "chapterCount": 36,
-      "updatedAt": "2026-12-25T03:01:36.880Z"
+      "updatedAt": "2026-12-25T06:55:01.319Z"
     }
   ]
 }
