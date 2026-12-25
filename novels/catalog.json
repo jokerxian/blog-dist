@@ -1,0 +1,297 @@
+{
+  "version": 1,
+  "generatedAt": "2026-12-25T06:38:55.947Z",
+  "books": [
+    {
+      "id": "ba465f4a021",
+      "folder": "窃火百世",
+      "title": "窃火百世",
+      "author": "佚名",
+      "description": "当前收录第1章至第36章。",
+      "status": "ongoing",
+      "tags": [],
+      "cover": null,
+      "volumes": [
+        {
+          "index": 0,
+          "fileName": "窃火百世1-3.txt",
+          "title": "窃火百世1-3",
+          "url": "books/ba465f4a021/vol-001.txt",
+          "encoding": "utf-8",
+          "charCount": 5583,
+          "chapterCount": 3,
+          "chapters": [
+            {
+              "title": "第1章 城破",
+              "charCount": 1874
+            },
+            {
+              "title": "第2章 藏灰",
+              "charCount": 1644
+            },
+            {
+              "title": "第3章 烛火灭",
+              "charCount": 2065
+            }
+          ]
+        },
+        {
+          "index": 1,
+          "fileName": "窃火百世4-6.txt",
+          "title": "窃火百世4-6",
+          "url": "books/ba465f4a021/vol-002.txt",
+          "encoding": "utf-8",
+          "charCount": 4024,
+          "chapterCount": 3,
+          "chapters": [
+            {
+              "title": "第4章 檐下听账",
+              "charCount": 1594
+            },
+            {
+              "title": "第5章 黑岩识阵",
+              "charCount": 1141
+            },
+            {
+              "title": "第6章 绝壁留痕",
+              "charCount": 1289
+            }
+          ]
+        },
+        {
+          "index": 2,
+          "fileName": "窃火百世7-9.txt",
+          "title": "窃火百世7-9",
+          "url": "books/ba465f4a021/vol-003.txt",
+          "encoding": "utf-8",
+          "charCount": 3428,
+          "chapterCount": 3,
+          "chapters": [
+            {
+              "title": "第7章 七尸",
+              "charCount": 1220
+            },
+            {
+              "title": "第8章 灰丝",
+              "charCount": 1042
+            },
+            {
+              "title": "第9章 三线",
+              "charCount": 1166
+            }
+          ]
+        },
+        {
+          "index": 3,
+          "fileName": "窃火百世10-12.txt",
+          "title": "窃火百世10-12",
+          "url": "books/ba465f4a021/vol-004.txt",
+          "encoding": "utf-8",
+          "charCount": 4916,
+          "chapterCount": 3,
+          "chapters": [
+            {
+              "title": "第10章 暗账",
+              "charCount": 1702
+            },
+            {
+              "title": "第11章 灯前",
+              "charCount": 1755
+            },
+            {
+              "title": "第12章 取楔",
+              "charCount": 1459
+            }
+          ]
+        },
+        {
+          "index": 4,
+          "fileName": "窃火百世13-15.txt",
+          "title": "窃火百世13-15",
+          "url": "books/ba465f4a021/vol-005.txt",
+          "encoding": "utf-8",
+          "charCount": 4539,
+          "chapterCount": 3,
+          "chapters": [
+            {
+              "title": "第13章 灭口",
+              "charCount": 1542
+            },
+            {
+              "title": "第14章 逆燃",
+              "charCount": 1417
+            },
+            {
+              "title": "第15章 认码",
+              "charCount": 1580
+            }
+          ]
+        },
+        {
+          "index": 5,
+          "fileName": "窃火百世16-18.txt",
+          "title": "窃火百世16-18",
+          "url": "books/ba465f4a021/vol-006.txt",
+          "encoding": "utf-8",
+          "charCount": 4124,
+          "chapterCount": 3,
+          "chapters": [
+            {
+              "title": "第16章 血坛",
+              "charCount": 1661
+            },
+            {
+              "title": "第17章 断脉",
+              "charCount": 1273
+            },
+            {
+              "title": "第18章 残录",
+              "charCount": 1190
+            }
+          ]
+        },
+        {
+          "index": 6,
+          "fileName": "窃火百世19-21.txt",
+          "title": "窃火百世19-21",
+          "url": "books/ba465f4a021/vol-007.txt",
+          "encoding": "utf-8",
+          "charCount": 3710,
+          "chapterCount": 3,
+          "chapters": [
+            {
+              "title": "第19章 法旨",
+              "charCount": 1181
+            },
+            {
+              "title": "第20章 暗网",
+              "charCount": 1460
+            },
+            {
+              "title": "第21章 封局",
+              "charCount": 1069
+            }
+          ]
+        },
+        {
+          "index": 7,
+          "fileName": "窃火百世22-24.txt",
+          "title": "窃火百世22-24",
+          "url": "books/ba465f4a021/vol-008.txt",
+          "encoding": "utf-8",
+          "charCount": 4428,
+          "chapterCount": 3,
+          "chapters": [
+            {
+              "title": "第22章 少年帝",
+              "charCount": 1585
+            },
+            {
+              "title": "第23章 长明灯铺",
+              "charCount": 1290
+            },
+            {
+              "title": "第24章 残楔",
+              "charCount": 1553
+            }
+          ]
+        },
+        {
+          "index": 8,
+          "fileName": "窃火百世25-27.txt",
+          "title": "窃火百世25-27",
+          "url": "books/ba465f4a021/vol-009.txt",
+          "encoding": "utf-8",
+          "charCount": 3309,
+          "chapterCount": 3,
+          "chapters": [
+            {
+              "title": "第25章 寿陵",
+              "charCount": 1244
+            },
+            {
+              "title": "第26章 焚书",
+              "charCount": 1096
+            },
+            {
+              "title": "第27章 地宫",
+              "charCount": 969
+            }
+          ]
+        },
+        {
+          "index": 9,
+          "fileName": "窃火百世28-30.txt",
+          "title": "窃火百世28-30",
+          "url": "books/ba465f4a021/vol-010.txt",
+          "encoding": "utf-8",
+          "charCount": 2962,
+          "chapterCount": 3,
+          "chapters": [
+            {
+              "title": "第28章 窃火",
+              "charCount": 1154
+            },
+            {
+              "title": "第29章 天眼",
+              "charCount": 931
+            },
+            {
+              "title": "第30章 醉摔",
+              "charCount": 877
+            }
+          ]
+        },
+        {
+          "index": 10,
+          "fileName": "窃火百世31-33.txt",
+          "title": "窃火百世31-33",
+          "url": "books/ba465f4a021/vol-011.txt",
+          "encoding": "utf-8",
+          "charCount": 3490,
+          "chapterCount": 3,
+          "chapters": [
+            {
+              "title": "第31章 兵临",
+              "charCount": 1129
+            },
+            {
+              "title": "第32章 焚楼",
+              "charCount": 1319
+            },
+            {
+              "title": "第33章 封陵",
+              "charCount": 1042
+            }
+          ]
+        },
+        {
+          "index": 11,
+          "fileName": "窃火百世34-36.txt",
+          "title": "窃火百世34-36",
+          "url": "books/ba465f4a021/vol-012.txt",
+          "encoding": "utf-8",
+          "charCount": 3751,
+          "chapterCount": 3,
+          "chapters": [
+            {
+              "title": "第34章 空城",
+              "charCount": 1237
+            },
+            {
+              "title": "第35章 法相",
+              "charCount": 1102
+            },
+            {
+              "title": "第36章 烬丹",
+              "charCount": 1412
+            }
+          ]
+        }
+      ],
+      "charCount": 48264,
+      "chapterCount": 36,
+      "updatedAt": "2026-12-25T03:01:36.880Z"
+    }
+  ]
+}
